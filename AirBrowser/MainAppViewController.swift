@@ -222,6 +222,8 @@ class MainAppViewController: UIViewController, UITextFieldDelegate, WKNavigation
     private var addSessionButton: UIButton!
     private var resizeMiddleButton: UIButton!
     private var screenshotButton: UIButton!
+    private var ipadBrowserButton: UIButton!
+    private var ipadBrowser: IPadBrowserViewController?
     private var splitHandle: SplitHandleView!
     private var autoHideButton: UIButton!
     private var toolbarLeadingConstraint: NSLayoutConstraint?
@@ -331,8 +333,18 @@ class MainAppViewController: UIViewController, UITextFieldDelegate, WKNavigation
         screenshotButton.titleLabel?.adjustsFontSizeToFitWidth = true
         screenshotButton.titleLabel?.minimumScaleFactor = 0.7
 
+        // Opens a browser that is only on the iPad (the monitor keeps its pages).
+        ipadBrowserButton = makeClickButton(title: "Open iPad browser", action: #selector(openIPadBrowser))
+        ipadBrowserButton.translatesAutoresizingMaskIntoConstraints = false
+        ipadBrowserButton.titleLabel?.numberOfLines = 0
+        ipadBrowserButton.titleLabel?.textAlignment = .center
+        ipadBrowserButton.titleLabel?.lineBreakMode = .byWordWrapping
+        ipadBrowserButton.titleLabel?.font = .systemFont(ofSize: 15, weight: .bold)
+        ipadBrowserButton.titleLabel?.adjustsFontSizeToFitWidth = true
+        ipadBrowserButton.titleLabel?.minimumScaleFactor = 0.7
+
         // The column: Add / Close a session, then (two pages only) Resize back to middle, then Take a screenshot.
-        let sessionStack = UIStackView(arrangedSubviews: [addSessionButton, resizeMiddleButton, screenshotButton])
+        let sessionStack = UIStackView(arrangedSubviews: [addSessionButton, resizeMiddleButton, screenshotButton, ipadBrowserButton])
         sessionStack.axis = .vertical
         sessionStack.spacing = 12
         sessionStack.alignment = .fill
@@ -476,6 +488,7 @@ class MainAppViewController: UIViewController, UITextFieldDelegate, WKNavigation
             addSessionButton.heightAnchor.constraint(equalToConstant: 76),
             resizeMiddleButton.heightAnchor.constraint(equalToConstant: 76),
             screenshotButton.heightAnchor.constraint(equalToConstant: 76),
+            ipadBrowserButton.heightAnchor.constraint(equalToConstant: 76),
 
             urlTextField2.widthAnchor.constraint(equalTo: urlTextField.widthAnchor).withPriority(999),
             trackpadContainer.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor),
@@ -1532,6 +1545,15 @@ class MainAppViewController: UIViewController, UITextFieldDelegate, WKNavigation
     }
 
     // MARK: - Screenshot of the monitor
+
+    @objc private func openIPadBrowser() {
+        guard presentedViewController == nil else { return }
+        keyCapture.resignFirstResponder()
+        let browser = ipadBrowser ?? IPadBrowserViewController()
+        ipadBrowser = browser
+        browser.onClose = { [weak self] in self?.focusCaptureIfNeeded() }
+        present(browser, animated: true)
+    }
 
     @objc private func screenshotTapped() {
         guard isAirPlayModeActive, let image = DisplayController.shared.monitorSnapshot() else {
