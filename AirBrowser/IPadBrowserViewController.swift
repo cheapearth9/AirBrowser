@@ -19,6 +19,9 @@ final class IPadBrowserViewController: UIViewController, UITextFieldDelegate, WK
         config.allowsInlineMediaPlayback = true
         config.preferences.isElementFullscreenEnabled = true
         webView = WKWebView(frame: .zero, configuration: config)
+        // Same browser identity as the monitor pages. A bare web view has no "Safari" in its name, so Google
+        // thinks it is an old browser and sends its plain basic page.
+        webView.customUserAgent = DisplayController.desktopUserAgent
         super.init(nibName: nil, bundle: nil)
         modalPresentationStyle = .fullScreen
     }
