@@ -231,6 +231,7 @@ class MainAppViewController: UIViewController, UITextFieldDelegate, WKNavigation
     private var keyCapture: KeyCaptureView!
 
     private var isAirPlayModeActive = false
+    private var didShowMonitorDiagnostics = false
     private var isSoftKeyboardShown = false
     private var lastWindowed: Bool?
     private var shownPointerNotice = false
@@ -661,6 +662,14 @@ class MainAppViewController: UIViewController, UITextFieldDelegate, WKNavigation
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        DisplayController.shared.adoptExternalSceneIfNeeded() // monitor connected before the app started (e.g. inside LiveContainer)
+        if !didShowMonitorDiagnostics {
+            didShowMonitorDiagnostics = true
+            // Temporary: tells what iPadOS offers for the monitor, so a missing AirPlay button can be explained.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
+                self?.showToast(DisplayController.shared.monitorDiagnostics())
+            }
+        }
         if !focusObserversAdded {
             focusObserversAdded = true
             observeWindowFocus()
