@@ -43,15 +43,6 @@
                     <string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
                 </dict>
             </array>
-            <key>UIWindowSceneSessionRoleExternalDisplay</key>
-            <array>
-                <dict>
-                    <key>UISceneConfigurationName</key>
-                    <string>External Configuration</string>
-                    <key>UISceneDelegateClassName</key>
-                    <string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
-                </dict>
-            </array>
         </dict>
     </dict>
 
