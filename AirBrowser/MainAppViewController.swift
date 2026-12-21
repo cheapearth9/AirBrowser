@@ -666,8 +666,17 @@ class MainAppViewController: UIViewController, UITextFieldDelegate, WKNavigation
         if !didShowMonitorDiagnostics {
             didShowMonitorDiagnostics = true
             // Temporary: tells what iPadOS offers for the monitor, so a missing AirPlay button can be explained.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
-                self?.showToast(DisplayController.shared.monitorDiagnostics())
+            for delay in [3.0, 10.0] {
+                DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+                    self?.showToast("\(Int(delay))s: " + DisplayController.shared.monitorDiagnostics())
+                }
+            }
+            // and whenever iPadOS announces a screen or scene coming or going
+            for name in [UIScreen.didConnectNotification, UIScreen.didDisconnectNotification, UIScene.willConnectNotification, UIScene.didDisconnectNotification] {
+                NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] note in
+                    let short = note.name.rawValue.replacingOccurrences(of: "Notification", with: "")
+                    self?.showToast("\(short): " + DisplayController.shared.monitorDiagnostics())
+                }
             }
         }
         if !focusObserversAdded {
