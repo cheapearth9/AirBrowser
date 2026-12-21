@@ -661,6 +661,7 @@ class MainAppViewController: UIViewController, UITextFieldDelegate, WKNavigation
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        DisplayController.shared.adoptExternalSceneIfNeeded() // monitor connected before the app started (e.g. inside LiveContainer)
         if !focusObserversAdded {
             focusObserversAdded = true
             observeWindowFocus()

@@ -880,6 +880,12 @@ final class DisplayController: ObservableObject {
             object: nil
         )
 
+        // A monitor that was already connected before the app started sends no connect notification at all,
+        // so look for it right away and a few more times while the app settles.
+        for delay in [0.3, 1.0, 2.5, 5.0] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in self?.adoptExternalSceneIfNeeded() }
+        }
+
         attachObservers(to: firstWeb)
     }
 
@@ -1353,7 +1359,7 @@ final class DisplayController: ObservableObject {
     }
 
     /// Takes a monitor scene that was never handed over by SceneDelegate. Does nothing when one is already known.
-    private func adoptExternalSceneIfNeeded() {
+    func adoptExternalSceneIfNeeded() {
         guard externalScene == nil else { return }
         let main = UIScreen.main
         let scene = UIApplication.shared.connectedScenes
