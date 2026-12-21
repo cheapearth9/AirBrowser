@@ -858,6 +858,28 @@ final class DisplayController: ObservableObject {
             object: nil
         )
 
+        // Fallback for hosts that never call the external scene delegate (for example when AirBrowser runs inside
+        // LiveContainer, whose own Info.plist declares no external display scene). iPadOS still creates a
+        // UIWindowScene for the monitor, so find it the way AirKit/MeloNX does, from the screen notifications.
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(adoptExternalSceneSoon),
+            name: UIScreen.didConnectNotification,
+            object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(adoptExternalSceneSoon),
+            name: UIScene.willConnectNotification,
+            object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(adoptExternalSceneSoon),
+            name: UIApplication.didBecomeActiveNotification,
+            object: nil
+        )
+
         attachObservers(to: firstWeb)
     }
 
@@ -1320,6 +1342,25 @@ final class DisplayController: ObservableObject {
         externalScene = scene
         isExternalDisplayAvailable = true
         NotificationCenter.default.post(name: .externalDisplayAvailabilityChanged, object: nil)
+    }
+
+    /// The scene may show up in connectedScenes a moment after the notification, so look now and once more shortly after.
+    @objc private func adoptExternalSceneSoon() {
+        adoptExternalSceneIfNeeded()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            self?.adoptExternalSceneIfNeeded()
+        }
+    }
+
+    /// Takes a monitor scene that was never handed over by SceneDelegate. Does nothing when one is already known.
+    private func adoptExternalSceneIfNeeded() {
+        guard externalScene == nil else { return }
+        let main = UIScreen.main
+        let scene = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .first { $0.screen !== main }
+        guard let scene else { return }
+        externalSceneDidConnect(scene)
     }
 
     func externalSceneDidDisconnect(_ scene: UIWindowScene) {
