@@ -1361,12 +1361,33 @@ final class DisplayController: ObservableObject {
     /// Takes a monitor scene that was never handed over by SceneDelegate. Does nothing when one is already known.
     func adoptExternalSceneIfNeeded() {
         guard externalScene == nil else { return }
+        // Same steps as AirKit / MeloNX: take the screen that is not the main one (a mirrored monitor is listed too),
+        // then the window scene that shows that screen.
         let main = UIScreen.main
-        let scene = UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .first { $0.screen !== main }
+        let screens = UIScreen.screens.filter { $0 !== main }
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let scene = screens.lazy.compactMap { screen in scenes.first { $0.screen === screen } }.first
+            ?? scenes.first { $0.screen !== main }
         guard let scene else { return }
         externalSceneDidConnect(scene)
+    }
+
+    /// One line describing what iPadOS offers for external displays. Shown once in a toast to find out why the AirPlay
+    /// button does not appear in a host app.
+    func monitorDiagnostics() -> String {
+        let main = UIScreen.main
+        let screens = UIScreen.screens.map { screen -> String in
+            var text = "\(Int(screen.bounds.width))x\(Int(screen.bounds.height))"
+            if screen === main { text += " main" }
+            if screen.mirrored != nil { text += " mirrored" }
+            return text
+        }
+        let scenes = UIApplication.shared.connectedScenes.map { scene -> String in
+            guard let windowScene = scene as? UIWindowScene else { return "other" }
+            let role = windowScene.session.role.rawValue.replacingOccurrences(of: "UIWindowSceneSessionRole", with: "")
+            return "\(role) on \(Int(windowScene.screen.bounds.width))x\(Int(windowScene.screen.bounds.height))"
+        }
+        return "screens: \(screens.joined(separator: ", ")) | scenes: \(scenes.joined(separator: ", ")) | monitor found: \(externalScene != nil)"
     }
 
     func externalSceneDidDisconnect(_ scene: UIWindowScene) {
