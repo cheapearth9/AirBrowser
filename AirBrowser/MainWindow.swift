@@ -20,32 +20,6 @@ final class MainWindow: UIWindow {
     }
 }
 
-class SceneDelegate: UIResponder, UIWindowSceneDelegate {
-    var window: UIWindow?
-
-    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
-        guard let windowScene = scene as? UIWindowScene else { return }
-
-        if session.role == .windowApplication {
-            // Main iPad screen: browser UI with the touchpad & keyboard controls.
-            let mainWindow = MainWindow(windowScene: windowScene)
-            mainWindow.rootViewController = MainAppViewController()
-            mainWindow.makeKeyAndVisible()
-            self.window = mainWindow
-        } else {
-            // Monitor: do NOT put a window on it yet. Just hand the scene to DisplayController.
-            // The browser only appears there while AirPlay mode is ON; otherwise iPadOS keeps mirroring the iPad.
-            DisplayController.shared.externalSceneDidConnect(windowScene)
-        }
-    }
-
-    func sceneDidDisconnect(_ scene: UIScene) {
-        guard let windowScene = scene as? UIWindowScene,
-              windowScene.session.role != .windowApplication else { return }
-        DisplayController.shared.externalSceneDidDisconnect(windowScene)
-    }
-}
-
 // MARK: - Full-screen browser shown on the monitor
 /// Shows one page full screen, or two pages side by side with a thin black line between them.
 class ExternalBrowserViewController: UIViewController {
