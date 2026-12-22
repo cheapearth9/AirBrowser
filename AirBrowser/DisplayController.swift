@@ -795,7 +795,7 @@ private let fullscreenScript = #"""
 ///  - on the iPad (default), or
 ///  - fullscreen on the monitor (AirPlay mode ON).
 ///
-/// The monitor is driven only by its UIWindowScene (handed over by SceneDelegate).
+/// The monitor is driven only by its UIWindowScene (found from the connected scenes, the way AirKit and MeloNX do it).
 /// No legacy `UIWindow.screen` windows are created, so two windows can never fight over the web view.
 final class DisplayController: ObservableObject {
     static let shared = DisplayController()
@@ -1342,7 +1342,7 @@ final class DisplayController: ObservableObject {
         return view
     }
 
-    // MARK: - Monitor scene bookkeeping (called from SceneDelegate)
+    // MARK: - Monitor scene bookkeeping (the scene is found by adoptExternalSceneIfNeeded)
 
     func externalSceneDidConnect(_ scene: UIWindowScene) {
         externalScene = scene
@@ -1358,7 +1358,7 @@ final class DisplayController: ObservableObject {
         }
     }
 
-    /// Takes a monitor scene that was never handed over by SceneDelegate. Does nothing when one is already known.
+    /// Takes a monitor scene that nobody handed over yet. Does nothing when one is already known.
     func adoptExternalSceneIfNeeded() {
         guard externalScene == nil else { return }
         // Same steps as AirKit / MeloNX: take the screen that is not the main one (a mirrored monitor is listed too),
